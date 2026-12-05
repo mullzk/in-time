@@ -1,0 +1,29 @@
+name: Runtime versions
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+  # Changes to the check run as a dry run, so they are tested before merge.
+  pull_request:
+    paths:
+      - .github/workflows/runtime-versions.yml
+      - .github/scripts/runtime_versions.py
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: ${{ github.event_name == 'pull_request' }}
+      # Read by gh for the issues and by mise for release lookups on GitHub,
+      # which hit the rate limit when unauthenticated.
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install: false
+      - run: .github/scripts/runtime_versions.py
