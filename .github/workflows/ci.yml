@@ -42,6 +42,11 @@ jobs:
       - run: npx prettier --check '**/*.{md,yml,yaml}'
       - run: npm run vendor:check
 
+      - run: >-
+          uv export --format requirements-txt --no-emit-project --output-file
+          "$RUNNER_TEMP/requirements.txt"
+      - run: uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
       - run: uv run pytest
       - run: npm test
 
@@ -61,7 +66,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
       - name: Deploy on the server (git, in-place)
         run: |

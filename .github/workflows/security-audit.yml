@@ -1,0 +1,22 @@
+name: Security audit
+on:
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security-audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: >-
+          uv export --format requirements-txt --no-emit-project --output-file
+          "$RUNNER_TEMP/requirements.txt"
+      - run: uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
