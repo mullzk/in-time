@@ -26,6 +26,7 @@ dev = [
     "types-networkx>=3.3",
     "types-shapely>=2.0",
     "types-geopandas>=1.0",
+    "pip-audit>=2.10.1",
 ]
 
 [tool.ruff]

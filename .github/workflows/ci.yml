@@ -42,6 +42,11 @@ jobs:
       - run: npx prettier --check '**/*.{md,yml,yaml}'
       - run: npm run vendor:check
 
+      - run: >-
+          uv export --format requirements-txt --no-emit-project --output-file
+          "$RUNNER_TEMP/requirements.txt"
+      - run: uv run pip-audit --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
       - run: uv run pytest
       - run: npm test
 
