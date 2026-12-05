@@ -28,9 +28,9 @@ jobs:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/in_time
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - run: uv sync
       - run: npm ci
