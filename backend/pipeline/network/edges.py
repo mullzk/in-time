@@ -117,7 +117,7 @@ class SharedEdges:
             hops: list[str] = nx.shortest_path(
                 self._graph, from_node, to_node, weight="weight"
             )
-        except (nx.NetworkXNoPath, nx.NodeNotFound):
+        except nx.NetworkXNoPath, nx.NodeNotFound:
             return None
         edge_path: list[int] = []
         for current, following in zip(hops, hops[1:], strict=False):
