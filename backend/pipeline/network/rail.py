@@ -268,7 +268,7 @@ class RailRouter:
             hops: list[int] = nx.shortest_path(
                 routed_leg_graph, first, second, weight="weight"
             )
-        except (nx.NetworkXNoPath, nx.NodeNotFound):
+        except nx.NetworkXNoPath, nx.NodeNotFound:
             return None
         composed: list[int] = []
         total = 0.0

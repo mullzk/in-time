@@ -2,7 +2,7 @@
 name = "in-time"
 version = "0.0.0"
 description = "Visualises and sonifies the rhythm of the Swiss clock-face timetable"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "django>=5.2,<5.3",
     "environs[django]>=15.0",
@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 src = ["backend"]
 
 [tool.ruff.lint]
@@ -41,7 +41,7 @@ select = ["E", "F", "I", "UP", "B", "ANN", "DJ"]
 "**/migrations/**" = ["ANN", "E501"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 plugins = ["mypy_django_plugin.main"]
 mypy_path = "backend"
