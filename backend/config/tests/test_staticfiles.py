@@ -76,7 +76,7 @@ def test_a_json_import_points_at_the_hashed_document(tmp_path: Path) -> None:
 
     importer = (tmp_path / "first" / hashed[IMPORTER]).read_text()
     assert Path(hashed[DOCUMENT]).name in importer
-    assert 'with { type: "json" }' in importer
+    assert "with {\n  type: 'json',\n};" in importer
 
 
 def test_changing_a_document_changes_the_hash_of_its_importer(
