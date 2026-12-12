@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "Visualises and sonifies the rhythm of the Swiss clock-face timetable"
 requires-python = ">=3.14"
 dependencies = [
-    "django>=5.2,<5.3",
+    "django>=6.1,<6.2",
     "environs[django]>=15.0",
     "mysqlclient>=2.2",
     "gunicorn>=23.0",
@@ -19,7 +19,7 @@ dependencies = [
 dev = [
     "ruff>=0.14",
     "mypy>=1.18",
-    "django-stubs[compatible-mypy]>=5.2",
+    "django-stubs[compatible-mypy]>=6.1",
     "pytest>=8.4",
     "pytest-django>=4.11",
     "pre-commit>=4.0",
