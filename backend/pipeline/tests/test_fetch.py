@@ -1,15 +1,18 @@
 import os
 import zipfile
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from pipeline.fetch import (
     extract_zip_from_url,
+    gtfs_schedule_url,
     gtfs_version_from_final_url,
     locate_gdb,
     resolve_gtfs_version,
     resolve_rail_network_version,
+    timetable_year,
     version_from_last_modified,
 )
 
@@ -27,6 +30,32 @@ def test_gtfs_version_from_final_url() -> None:
 
 def test_version_from_last_modified() -> None:
     assert version_from_last_modified("Mon, 15 Sep 2025 07:12:05 GMT") == "20250915"
+
+
+@pytest.mark.parametrize(
+    ("service_date", "expected_year"),
+    [
+        (date(2026, 7, 16), 2026),
+        (date(2026, 12, 12), 2026),
+        (date(2026, 12, 13), 2027),
+        (date(2026, 12, 21), 2027),
+        (date(2025, 12, 13), 2025),
+        (date(2025, 12, 14), 2026),
+        (date(2019, 12, 8), 2019),
+        (date(2019, 12, 14), 2019),
+        (date(2019, 12, 15), 2020),
+    ],
+)
+def test_timetable_year_turns_on_the_sunday_after_the_second_december_saturday(
+    service_date: date, expected_year: int
+) -> None:
+    assert timetable_year(service_date) == expected_year
+
+
+def test_gtfs_schedule_url_names_the_timetable_year() -> None:
+    assert gtfs_schedule_url(2027) == (
+        "https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020/permalink"
+    )
 
 
 def test_extract_zip_from_url_reads_a_local_zip(tmp_path: Path) -> None:
@@ -77,7 +106,7 @@ def test_locate_gdb_rejects_when_ambiguous(tmp_path: Path) -> None:
 @pytest.mark.realdata
 @pytest.mark.skipif(not RUN_NETWORK, reason="set RUN_NETWORK_FETCH to hit live hosts")
 def test_live_versions_resolve() -> None:
-    gtfs_version = resolve_gtfs_version()
+    gtfs_version = resolve_gtfs_version(gtfs_schedule_url(timetable_year(date.today())))
     rail_version = resolve_rail_network_version()
     assert gtfs_version.isdigit() and len(gtfs_version) == 8
     assert rail_version.isdigit() and len(rail_version) == 8

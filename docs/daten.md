@@ -2,7 +2,9 @@
 
 ## Quellen & Kadenz
 
-- **GTFS Soll-Fahrplan** (opentransportdata.swiss) — semiweekly (kalt).
+- **GTFS Soll-Fahrplan** (opentransportdata.swiss) — semiweekly (kalt). Ein
+  Datensatz pro Fahrplanjahr; der Build wählt ihn nach dem Betriebstag
+  (Fahrplanwechsel nach dem zweiten Samstag im Dezember).
 - **BAV-Schienennetz** (swisstopo Open Data, EPSG:2056/LV95) — selten (kalt).
   Für die geografisch echte Linienführung von Bahn und Tram.
 - **swisstopo WMTS** (LV95-Kacheln, Relief, Pixelkarte, Luftbild) — Untergrund.
@@ -63,7 +65,9 @@ am BAV-Netz:**
 
 1. GTFS + BAV-Netz prüfen/holen (Skip, wenn die Version schon publiziert ist).
 2. Graph, Kataloge und Frequenz-Cache laden.
-3. Beide Tages-Blobs (BAV und Strasse) + beide Stations-Kataloge schreiben.
+3. Beide Tages-Blobs (BAV und Strasse) + beide Stations-Kataloge schreiben. Ein
+   Tag ohne jede Fahrt bricht den Build ab, statt eine leere Karte zu
+   publizieren.
 4. Symlink-Swap, alte Quell-Versionen verwerfen.
 5. App-Service reloaden (`SCHEDULE_RELOAD_COMMAND`), damit er den neuen Tag
    sieht.
