@@ -106,7 +106,10 @@ class Command(BaseCommand):
         )
 
         data_dir = DataDir(settings.DATA_DIR)
-        gtfs_archive = fetch.gtfs_archive(data_dir.gtfs_archive_root)
+        gtfs_archive = fetch.gtfs_archive(
+            data_dir.gtfs_archive_root,
+            fetch.gtfs_schedule_url(fetch.timetable_year(service_date)),
+        )
         rail_network_archive = fetch.rail_network_archive(
             data_dir.rail_network_archive_root
         )

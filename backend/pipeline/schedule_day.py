@@ -93,6 +93,15 @@ class DayBuilds:
     rail: ScheduleBuild
     road: ScheduleBuild
 
+    def carry_no_trip(self) -> bool:
+        return not self.rail.day.trips and not self.road.day.trips
+
+
+class EmptyServiceDayError(ValueError):
+    """A day without a single trip is never a real Swiss service day but a feed
+    that does not cover it; publishing it would replace a good day with an empty
+    map."""
+
 
 class StationSource(Protocol):
     def location(self, didok: int) -> Point: ...
@@ -376,4 +385,9 @@ def build_schedule_day(
     road = assemble_bus_schedule_day(
         service_date, bus_trips, sequences, bus_stops, regular_connections
     )
-    return DayBuilds(rail=rail, road=road)
+    builds = DayBuilds(rail=rail, road=road)
+    if builds.carry_no_trip():
+        raise EmptyServiceDayError(
+            f"no trip runs on {service_date}; does the GTFS feed cover that day?"
+        )
+    return builds

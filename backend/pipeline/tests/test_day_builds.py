@@ -1,6 +1,8 @@
 import datetime
 from pathlib import Path
 
+import pytest
+
 from pipeline.bus_stops import BusStop
 from pipeline.frequency import (
     FREQUENCY_MODE_BUS,
@@ -10,7 +12,7 @@ from pipeline.frequency import (
 )
 from pipeline.network.rail_graph import RailGraph
 from pipeline.schedule_blob import NetworkType, create_schedule_blob, read_header
-from pipeline.schedule_day import build_schedule_day
+from pipeline.schedule_day import EmptyServiceDayError, build_schedule_day
 
 THURSDAY = datetime.date(2026, 7, 16)
 
@@ -275,13 +277,34 @@ def test_bus_survives_an_irregular_connection_but_rail_does_not(
 
 def test_bus_with_no_regular_connection_is_dropped(tmp_path: Path) -> None:
     write_three_stop_feed(tmp_path)
-    rail_only = RegularConnections(frozenset({(RAIL_A, RAIL_B, FREQUENCY_MODE_RAIL)}))
+    rail_only = RegularConnections(
+        frozenset(
+            {
+                (RAIL_A, RAIL_B, FREQUENCY_MODE_RAIL),
+                (RAIL_B, RAIL_C, FREQUENCY_MODE_RAIL),
+            }
+        )
+    )
     builds = build_schedule_day(
         tmp_path, mixed_graph(), mixed_bus_stops(), rail_only, THURSDAY
     )
 
     # No regular bus connection covers this feed -> nothing to keep.
     assert builds.road.day.trips == []
+
+
+def test_a_day_the_feed_does_not_cover_is_refused(tmp_path: Path) -> None:
+    write_feed(tmp_path)
+    thursday_after_the_calendar_ends = datetime.date(2027, 1, 7)
+
+    with pytest.raises(EmptyServiceDayError, match="2027-01-07"):
+        build_schedule_day(
+            tmp_path,
+            rail_graph(),
+            bus_stops(),
+            regular_connections(),
+            thursday_after_the_calendar_ends,
+        )
 
 
 def test_each_blob_round_trips_with_its_network_type(tmp_path: Path) -> None:
