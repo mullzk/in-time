@@ -101,7 +101,7 @@ class SharedEdges:
         self._graph.add_edge(node, other, weight=gap)
 
     def nodes_with_tracks(self) -> list[str]:
-        return [node for node in self._graph if self._graph.degree(node) > 0]
+        return [node for node in self._graph if self._graph.degree[node] > 0]
 
     def subnetwork_count(self) -> int:
         return nx.number_connected_components(self._graph)
